@@ -1,6 +1,6 @@
 # Idempotent Background Transaction Processing Service
 
-**FDE L2 Practical Assessment | Java 17 | Maven | Jackson | JUnit 5 | Angular 20**
+**FDE L2 Practical Assessment | Java 17 | SpringBoot 3.5 | Maven | Jackson | JUnit 5 | Angular 20**
 
 ## 1. Project Overview
 

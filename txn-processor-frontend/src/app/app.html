@@ -1,0 +1,309 @@
+<main class="shell">
+  <header>
+    <h1>Transaction Processor Frontend</h1>
+    <p>
+      Submit requests, inspect status history, inject faults, replay failures,
+      and view reconciliation.
+    </p>
+  </header>
+
+  <section class="grid">
+    <article>
+      <h2>Submit transaction</h2>
+
+      <div class="field">
+        <label for="requestId">Idempotency-Key</label>
+        <input
+          id="requestId"
+          [(ngModel)]="requestId"
+          placeholder="REQ-1"
+        />
+      </div>
+
+      <div class="field">
+        <label for="transactionId">Transaction ID</label>
+        <input
+          id="transactionId"
+          [(ngModel)]="form.transactionId"
+          placeholder="TXN-2001"
+        />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="sequenceNumber">Sequence number</label>
+          <input
+            id="sequenceNumber"
+            type="number"
+            [(ngModel)]="form.sequenceNumber"
+          />
+        </div>
+
+        <div class="field">
+          <label for="accountId">Account ID</label>
+          <input
+            id="accountId"
+            [(ngModel)]="form.accountId"
+            placeholder="ACC-201"
+          />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="transactionType">Type</label>
+          <select id="transactionType" [(ngModel)]="form.transactionType">
+            <option value="CREDIT">CREDIT</option>
+            <option value="DEBIT">DEBIT</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" [(ngModel)]="form.amount" />
+        </div>
+
+        <div class="field">
+          <label for="currency">Currency</label>
+          <input id="currency" [(ngModel)]="form.currency" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button
+          type="button"
+          (click)="submit()"
+          [disabled]="submitting()"
+        >
+          Submit
+        </button>
+
+        <button
+          type="button"
+          (click)="runSuggestedSample()"
+          [disabled]="runningSample()"
+        >
+          Run suggested sample
+        </button>
+      </div>
+
+      @if (submitMessage()) {
+        <p class="success">{{ submitMessage() }}</p>
+      }
+
+      @if (submitError()) {
+        <p class="error">{{ submitError() }}</p>
+      }
+    </article>
+
+    <article>
+      <h2>Transaction status</h2>
+
+      <div class="field">
+        <label for="receipt">Receipt</label>
+        <input
+          id="receipt"
+          [(ngModel)]="receipt"
+          placeholder="Receipt from submission"
+        />
+      </div>
+
+      <button
+        type="button"
+        (click)="loadStatus()"
+        [disabled]="loadingStatus()"
+      >
+        Refresh status
+      </button>
+
+      @if (statusError()) {
+        <p class="error">{{ statusError() }}</p>
+      }
+
+      @if (status(); as value) {
+        <dl>
+          <div>
+            <dt>Receipt</dt>
+            <dd>{{ value.receipt }}</dd>
+          </div>
+
+          <div>
+            <dt>Request</dt>
+            <dd>{{ value.requestId }}</dd>
+          </div>
+
+          <div>
+            <dt>Transaction</dt>
+            <dd>{{ value.transactionId }}</dd>
+          </div>
+
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <span class="badge">{{ value.status }}</span>
+            </dd>
+          </div>
+
+          <div>
+            <dt>Attempts</dt>
+            <dd>{{ value.attempts }}</dd>
+          </div>
+
+          @if (value.error) {
+            <div>
+              <dt>Error</dt>
+              <dd>{{ value.error }}</dd>
+            </div>
+          }
+        </dl>
+
+        <h3>History</h3>
+
+        <ul>
+          @for (entry of statusEntries(); track $index) {
+            <li>
+              <strong>{{ entry.status }}</strong>
+              — {{ entry.at | date: 'medium' }}
+
+              @if (entry.detail) {
+                <span>: {{ entry.detail }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </article>
+
+    <article>
+      <h2>Operations</h2>
+
+      <div class="field">
+        <label for="adminToken">Admin token</label>
+        <input
+          id="adminToken"
+          type="password"
+          [(ngModel)]="adminToken"
+          placeholder="Backend admin token"
+        />
+      </div>
+
+      <div class="field">
+        <label for="faultSpec">Fault specification</label>
+        <input
+          id="faultSpec"
+          [(ngModel)]="faultSpec"
+          placeholder="TXN-3007:FAIL_AFTER_APPLY*5"
+        />
+      </div>
+
+      <div class="actions">
+        <button type="button" (click)="applyFaults()">
+          Apply faults
+        </button>
+
+        <button type="button" (click)="clearFaults()">
+          Clear faults
+        </button>
+
+        <button type="button" (click)="replayFailed()">
+          Replay failed
+        </button>
+      </div>
+
+      @if (adminMessage()) {
+        <p class="success">{{ adminMessage() }}</p>
+      }
+
+      @if (adminError()) {
+        <p class="error">{{ adminError() }}</p>
+      }
+    </article>
+
+    <article>
+      <h2>Processing report</h2>
+
+      <button
+        type="button"
+        (click)="loadReport()"
+        [disabled]="loadingReport()"
+      >
+        Refresh report
+      </button>
+
+      @if (reportError()) {
+        <p class="error">{{ reportError() }}</p>
+      }
+
+      @if (report(); as value) {
+        <h3>Status counts</h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Count</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (entry of reportTotals(); track entry[0]) {
+              <tr>
+                <td>{{ entry[0] }}</td>
+                <td>{{ entry[1] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <h3>Reconciliation</h3>
+
+        <p
+          [class.ok]="value.reconciliation.ok"
+          [class.error]="!value.reconciliation.ok"
+        >
+          {{ value.reconciliation.ok ? 'OK' : 'Issues detected' }}
+        </p>
+
+        @if (value.reconciliation.issues.length) {
+          <ul>
+            @for (issue of value.reconciliation.issues; track $index) {
+              <li>{{ issue }}</li>
+            }
+          </ul>
+        }
+
+        <h3>Sequence gaps</h3>
+
+        @if (value.sequenceGaps.length) {
+          <ul>
+            @for (gap of value.sequenceGaps; track $index) {
+              <li>{{ gap }}</li>
+            }
+          </ul>
+        } @else {
+          <p>None.</p>
+        }
+
+        <h3>Balances</h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (balance of value.balances; track balance.accountId) {
+              <tr>
+                <td>{{ balance.accountId }}</td>
+                <td>{{ balance.balance }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </article>
+  </section>
+</main>

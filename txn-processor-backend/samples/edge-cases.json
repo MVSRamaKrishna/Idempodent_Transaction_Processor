@@ -1,0 +1,11 @@
+[
+  {"requestId":"E-1","transactionId":"TXN-3001","sequenceNumber":1,"accountId":"ACC-301","transactionType":"CREDIT","amount":200.50,"currency":"USD"},
+  {"requestId":"E-2","transactionId":"TXN-3001","sequenceNumber":1,"accountId":"ACC-301","transactionType":"CREDIT","amount":999,"currency":"USD"},
+  {"requestId":"E-3","transactionId":"TXN-3002","sequenceNumber":2,"accountId":"ACC-301","transactionType":"DEBIT","amount":5000,"currency":"USD"},
+  {"requestId":"E-4","transactionId":"TXN-3003","sequenceNumber":3,"accountId":"ACC-301","transactionType":"CREDIT","amount":10,"currency":"EUR"},
+  {"requestId":"E-5","transactionId":"TXN-3004","sequenceNumber":4,"accountId":"ACC-301","transactionType":"REVERSAL","amount":200.50,"currency":"USD","reversalOf":"TXN-3001"},
+  "this is garbage",
+  {"requestId":"E-7","transactionId":"TXN-3006","sequenceNumber":"abc","accountId":"ACC-302","transactionType":"CREDIT","amount":"x","currency":"USD"},
+  {"requestId":"E-8","transactionId":"TXN-3007","sequenceNumber":5,"accountId":"ACC-303","transactionType":"CREDIT","amount":75,"currency":"USD"},
+  {"requestId":"E-9","transactionId":"TXN-3008","sequenceNumber":9,"accountId":"ACC-304","transactionType":"CREDIT","amount":1,"currency":"USD"}
+]

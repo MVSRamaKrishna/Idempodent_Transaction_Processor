@@ -1,0 +1,5 @@
+com\assessment\txn\ApiServerTest.class
+com\assessment\txn\IdempotencyAndOrderingTest.class
+com\assessment\txn\TestSupport.class
+com\assessment\txn\RetryAndRecoveryTest.class
+com\assessment\txn\SuggestedScenarioTest.class
